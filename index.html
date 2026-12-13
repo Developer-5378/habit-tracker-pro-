@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101426">
+<title>Habit Tracker Pro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">A</span><div><b>HABIT TRACKER</b><small>PRO WORKSPACE</small></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav active" data-view="dashboard"><span>▦</span> Dashboard</button>
+    <button class="nav" data-view="habits"><span>◷</span> Habit tracker</button>
+    <button class="nav" data-view="tasks"><span>☷</span> Task board</button>
+    <button class="nav" data-view="mindset"><span>◉</span> Mindset check-in</button>
+    <button class="nav" data-view="insights"><span>▥</span> Insights</button>
+    <div class="side-bottom"><div class="side-label">YOUR DATA</div>
+      <button class="nav" id="exportBtn"><span>⇩</span> Export backup</button>
+      <label class="nav import-label"><span>⇧</span> Import backup<input id="importFile" type="file" accept="application/json"></label>
+      <div class="local-note"><span class="live-dot"></span> Saved on this device</div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div><div class="eyebrow">YOUR PERSONAL SYSTEM</div><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="top-actions"><span class="date-chip" id="todayLabel"></span><button class="icon-btn" id="themeHint" title="Theme">◐</button></div>
+    </header>
+
+    <section class="view active" id="view-dashboard">
+      <div class="welcome-row"><div><h2>Build consistency, one day at a time.</h2><p>Small actions. Measurable progress. Better days.</p></div><button class="primary" data-action="add-habit">＋ Add habit</button></div>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon purple">◷</span><div class="stat-name">Active habits</div><strong id="statHabits">0</strong><small>Habits in your tracker</small></article>
+        <article class="stat-card"><span class="stat-icon blue">✓</span><div class="stat-name">Today's progress</div><strong id="statProgress">0%</strong><small id="statDone">0 of 0 completed</small></article>
+        <article class="stat-card"><span class="stat-icon green">⚡</span><div class="stat-name">Current streak</div><strong id="statStreak">0 days</strong><small>Consecutive active days</small></article>
+        <article class="stat-card"><span class="stat-icon orange">☷</span><div class="stat-name">Open tasks</div><strong id="statTasks">0</strong><small>Tasks still to do</small></article>
+      </div>
+      <div class="section-heading"><div><h3>This week's habits</h3><p>Tick a day when you complete the habit.</p></div><button class="text-btn" data-view="habits">View all →</button></div>
+      <div class="panel table-panel"><div class="table-scroll"><table id="habitTable"><thead></thead><tbody></tbody></table></div></div>
+      <div class="lower-grid">
+        <div class="panel"><div class="panel-head"><div><h3>Today's tasks</h3><p>Keep the next action clear.</p></div><button class="text-btn" data-view="tasks">Open board →</button></div><div id="todayTasks" class="task-preview"></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Mindset check-in</h3><p>Pause and notice how you're doing.</p></div><button class="text-btn" data-view="mindset">Check in →</button></div><div class="mindset-mini" id="mindsetMini">No check-in saved for today.</div></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-habits">
+      <div class="section-heading"><div><h2>Weekly habit tracker</h2><p>Track your habits across the week. Changes save automatically.</p></div><button class="primary" data-action="add-habit">＋ Add habit</button></div>
+      <div class="panel table-panel"><div class="table-scroll"><table id="habitTableFull"><thead></thead><tbody></tbody></table></div></div>
+      <div class="hint">Tip: use the checkboxes to mark each day. Your progress is saved automatically on this device.</div>
+    </section>
+
+    <section class="view" id="view-tasks">
+      <div class="section-heading"><div><h2>Task board</h2><p>Organise the actions that move your day forward.</p></div><button class="primary" data-action="add-task">＋ Add task</button></div>
+      <div class="task-columns">
+        <div class="panel task-column"><div class="column-title"><span class="column-dot todo"></span> TO DO <b id="todoCount">0</b></div><div id="todoList"></div></div>
+        <div class="panel task-column"><div class="column-title"><span class="column-dot doing"></span> IN PROGRESS <b id="doingCount">0</b></div><div id="doingList"></div></div>
+        <div class="panel task-column"><div class="column-title"><span class="column-dot done"></span> COMPLETED <b id="doneCount">0</b></div><div id="doneList"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-mindset">
+      <div class="section-heading"><div><h2>Mindset check-in</h2><p>A quick reflection to understand your day, not judge it.</p></div></div>
+      <div class="panel checkin-panel"><div class="checkin-date" id="checkinDate"></div>
+        <div class="form-grid">
+          <label>Energy level<select id="energy"><option value="">Choose energy</option><option>Low</option><option>Medium</option><option>High</option></select></label>
+          <label>Focus level<select id="focus"><option value="">Choose focus</option><option>Low</option><option>Medium</option><option>High</option></select></label>
+          <label>Motivation<select id="motivation"><option value="">Choose motivation</option><option>Low</option><option>Medium</option><option>High</option></select></label>
+        </div>
+        <label class="notes-label">One thing on your mind<textarea id="mindNote" rows="4" placeholder="Write a short note about today..."></textarea></label>
+        <div class="form-footer"><span id="mindSaved" class="save-status">Your check-in stays on this device.</span><button class="primary" id="saveMindset">Save check-in</button></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-insights">
+      <div class="section-heading"><div><h2>Your insights</h2><p>Use the numbers as feedback, not pressure.</p></div></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-name">Total habit completions</div><strong id="insCompletions">0</strong><small>All recorded days</small></article>
+        <article class="stat-card"><div class="stat-name">Weekly completion</div><strong id="insWeekly">0%</strong><small>This week's habit grid</small></article>
+        <article class="stat-card"><div class="stat-name">Tasks completed</div><strong id="insTasks">0</strong><small>Across your task board</small></article>
+      </div>
+      <div class="panel insight-panel"><h3>Habit completion by habit</h3><div id="habitBars"></div></div>
+    </section>
+    <footer>HABIT TRACKER PRO <span>•</span> Your progress, your pace.</footer>
+  </main>
+</div>
+<div class="modal-backdrop" id="modalBackdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h3 id="modalTitle">Add habit</h3><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div><form id="itemForm"><label id="nameLabel">Habit name<input id="itemName" maxlength="50" required placeholder="e.g. Read 20 minutes"></label><label id="emojiLabel">Icon<input id="itemEmoji" maxlength="4" value="✨"></label><div id="taskFields" hidden><label>Priority<select id="itemPriority"><option>Medium</option><option>High</option><option>Low</option></select></label><label>Status<select id="itemStatus"><option>To do</option><option>In progress</option><option>Completed</option></select></label><label>Due date<input id="itemDue" type="date"></label></div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit">Save</button></div></form></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
