@@ -102,3 +102,4 @@ $('#todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'s
 $('#themeHint').onclick=()=>toast('Dark theme is active');
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();loadMindset();
+      
