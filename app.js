@@ -31,6 +31,44 @@ function currentHabitStreak(h){
 }
 
 function bestHabitStreak(h){
+  
+function renderHeatmap(){
+  const host=$('#habitHeatmap');
+  if(!host)return;
+
+  const end=new Date();
+  end.setHours(12,0,0,0);
+
+  const start=new Date(end);
+  start.setDate(start.getDate()-83);
+
+  const cells=[];
+
+  for(let i=0;i<84;i++){
+    const d=new Date(start);
+    d.setDate(start.getDate()+i);
+
+    const key=dateKey(d);
+    const total=data.habits.filter(h=>h.checks[key]).length;
+
+    const level=total===0?0:total===1?1:total<=3?2:3;
+
+    cells.push(
+      `<div class="heat-cell level-${level}" title="${key}: ${total} completed"></div>`
+    );
+  }
+
+  host.innerHTML=cells.join('');
+
+  $('#heatmapRange').textContent=
+    `${start.toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${end.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}`;
+
+  $('#heatmapSummary').textContent=
+    data.habits.length
+      ? data.habits.reduce((sum,h)=>sum+Object.values(h.checks||{}).filter(Boolean).length,0)+' total completions'
+      : 'Add a habit to start your heatmap.';
+}
+  
   const dates=Object.keys(h.checks||{}).filter(k=>h.checks[k]).sort();
   let best=0,run=0,prev=null;
   for(const key of dates){
