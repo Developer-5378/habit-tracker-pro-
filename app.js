@@ -14,6 +14,39 @@ function taskCard(t){return `<div class="task-card"><div class="task-card-title"
 function renderTasks(){const groups=[['To do','#todoList','#todoCount'],['In progress','#doingList','#doingCount'],['Completed','#doneList','#doneCount']];groups.forEach(([status,list,count])=>{const a=data.tasks.filter(t=>t.status===status);$(list).innerHTML=a.length?a.map(taskCard).join(''):'<p style="color:#72809b;font-size:11px">Nothing here yet.</p>';$(count).textContent=a.length});$('#todayTasks').innerHTML=data.tasks.filter(t=>t.status!=='Completed').slice(0,5).map(t=>`<label class="preview-task"><input type="checkbox" data-complete-task="${t.id}">${escapeHTML(t.name)}</label>`).join('')||'<span style="color:#7f8ca6;font-size:11px">No open tasks. Add one from the task board.</span>'}
 function render(){habitTable('#habitTable');habitTable('#habitTableFull');renderTasks();const dates=weekDates(),total=data.habits.length*7,done=data.habits.reduce((s,h)=>s+dates.filter(d=>h.checks[d]).length,0),todayDone=data.habits.filter(h=>h.checks[today()]).length;$('#statHabits').textContent=data.habits.length;$('#statProgress').textContent=(data.habits.length?Math.round(todayDone/data.habits.length*100):0)+'%';$('#statDone').textContent=`${todayDone} of ${data.habits.length} completed today`;$('#statTasks').textContent=data.tasks.filter(t=>t.status!=='Completed').length;$('#statStreak').textContent=streak()+' days';$('#insCompletions').textContent=data.habits.reduce((s,h)=>s+Object.values(h.checks).filter(Boolean).length,0);$('#insWeekly').textContent=(total?Math.round(done/total*100):0)+'%';$('#insTasks').textContent=data.tasks.filter(t=>t.status==='Completed').length;$('#habitBars').innerHTML=data.habits.map(h=>{const n=dates.filter(d=>h.checks[d]).length;return `<div class="bar-row"><span>${escapeHTML(h.emoji)} ${escapeHTML(h.name)}</span><div class="bar-track"><div class="bar-fill" style="width:${n/7*100}%"></div></div><b>${n}/7</b></div>`}).join('')||'<p style="color:#7f8ca6">Add habits to see your insights.</p>';const m=data.mindset[today()];$('#mindsetMini').textContent=m?`Energy: ${m.energy||'—'} · Focus: ${m.focus||'—'} · Motivation: ${m.motivation||'—'}${m.note?' — '+m.note:''}`:'No check-in saved for today.'}
 function streak(){let n=0,d=new Date();while(n<365){const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(!data.habits.some(h=>h.checks[key]))break;n++;d.setDate(d.getDate()-1)}return n}
+
+function dateKey(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function currentHabitStreak(h){
+  let d=new Date();
+  if(!h.checks[dateKey(d)]) d.setDate(d.getDate()-1);
+  let n=0;
+  while(n<366 && h.checks[dateKey(d)]){
+    n++;
+    d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+
+function bestHabitStreak(h){
+  const dates=Object.keys(h.checks||{}).filter(k=>h.checks[k]).sort();
+  let best=0,run=0,prev=null;
+  for(const key of dates){
+    const d=new Date(key+'T12:00:00');
+    if(prev){
+      const diff=Math.round((d-prev)/86400000);
+      run=diff===1?run+1:1;
+    }else{
+      run=1;
+    }
+    best=Math.max(best,run);
+    prev=d;
+  }
+  return best;
+}
+
 function showView(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${v}`));$$('.nav[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('#pageTitle').textContent=({dashboard:'Dashboard',habits:'Habit tracker',tasks:'Task board',mindset:'Mindset check-in',insights:'Insights'})[v];$('#sidebar').classList.remove('open');if(v==='mindset')loadMindset()}
 let modalType='',editingId=null;
 function openModal(type,id=null){modalType=type;editingId=id;const task=type==='task',item=id?(task?data.tasks:data.habits).find(x=>x.id===id):null;$('#modalTitle').textContent=(item?'Edit ':'Add ')+(task?'task':'habit');$('#nameLabel').textContent=task?'Task name':'Habit name';$('#itemName').value=item?.name||'';$('#itemEmoji').value=item?.emoji||'✨';$('#emojiLabel').hidden=task;$('#taskFields').hidden=!task;if(task){$('#itemPriority').value=item?.priority||'Medium';$('#itemStatus').value=item?.status||'To do';$('#itemDue').value=item?.due||''}$('#modalBackdrop').hidden=false;$('#itemName').focus()}
